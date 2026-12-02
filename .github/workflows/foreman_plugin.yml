@@ -208,6 +208,13 @@ jobs:
         if: ${{ contains(matrix.task, 'nulldb') }}
       - name: Run rake ${{ matrix.task }}
         run: ${{ (inputs.generate_apidoc && contains(matrix.task, 'test')) && 'APIPIE_RECORD=examples' || '' }} bundle exec rake ${{ matrix.task }}
+      - name: Upload coverage report
+        if: ${{ hashFiles(format('{0}/coverage/coverage.xml', inputs.plugin)) != '' && contains(matrix.task, 'test') }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ env.ARTIFACT_SUFFIX }}
+          path: ${{ inputs.plugin }}/coverage/coverage.xml
+          if-no-files-found: warn
       - name: Generate apidoc
         if: ${{ inputs.generate_apidoc && contains(matrix.task, 'test') }}
         env:
